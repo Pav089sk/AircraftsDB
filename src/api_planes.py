@@ -54,7 +54,7 @@ class SearchAreaData(WorkWithApi):
                     "lomax": float(geo_coordinates[3]),
                 }
                 response = self.connector(self.__url_airplanes, params=params)
-                airplanes = response.json()["states"][:5] # УБРАТЬ СРЕЗ ПОЛЕ ЗАВЕРШЕНИЯ РАБОТЫ!!!!
+                airplanes = response.json()["states"][:100]
                 filtered_airplanes = []
 
                 for airplane in airplanes:
@@ -89,10 +89,10 @@ class SearchAreaData(WorkWithApi):
 
 countries = ['Canada', 'Greece', 'Japan', 'Egypt', 'Brazil']
 
-if __name__ == "__main__":
-    searcher = SearchAreaData()
-    for country in countries:
-        result = searcher.get_data(country)
-        print(country)
-        print(result)
-        print('---------')
+# if __name__ == "__main__":
+#     searcher = SearchAreaData()
+#     for country in countries:
+#         result = searcher.get_data(country)
+#         print(country)
+#         print(result)
+#         print('---------')

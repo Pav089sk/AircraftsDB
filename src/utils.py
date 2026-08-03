@@ -18,6 +18,7 @@ def create_db(db_name: str):
 def create_tables(db_name: str):
     """Функция создания таблиц в базе данных"""
     connect = psycopg2.connect(dbname=db_name, **config_for_db())
+
     with connect:
         with connect.cursor() as cursor:
             cursor.execute("""
@@ -42,7 +43,9 @@ def create_tables(db_name: str):
 
 
 def adding_data(db_name: str):
+    """Функция наполнения данными таблиц в базе данных"""
     connect = psycopg2.connect(dbname=db_name, **config_for_db())
+
     with connect:
         with connect.cursor() as cursor:
             for country in COUNTRIES:
@@ -52,12 +55,11 @@ def adding_data(db_name: str):
                     ON CONFLICT (name) DO NOTHING
                     RETURNING id
                 """, (country, ))
-
+                print(f'Страна {country} добавлена в таблицу')
                 row = cursor.fetchone()
                 if row:
                     country_id = row[0]
                 else:
-                    # Страна уже была, берём ID
                     cursor.execute("SELECT id FROM country WHERE name = %s", (country,))
                     row = cursor.fetchone()
                     country_id = row[0]
@@ -91,7 +93,3 @@ def adding_data(db_name: str):
                     )
     connect.close()
 
-db_name = 'aeroplanes'
-# create_db(db_name)
-# create_tables(db_name)
-adding_data(db_name)
