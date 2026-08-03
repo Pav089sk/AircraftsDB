@@ -21,7 +21,6 @@ class SearchAreaData(WorkWithApi):
     def __init__(self):
         self.__url_coord = "https://nominatim.openstreetmap.org/search"
         self.__url_airplanes = "https://opensky-network.org/api/states/all"
-        self.airplanes = None
 
     def connector(self, url: str, headers=None, params=None):
         """Метод подключения к API"""
@@ -37,24 +36,63 @@ class SearchAreaData(WorkWithApi):
             "format": "json",
             "limit": 1,
         }
-        response = self.connector(self.__url_coord, headers=headers_nominatim, params=params_nominatim)
-        if response.status_code == 200:
-            data = response.json()
-            if not data:
-                return
+        try:
+            response = self.connector(self.__url_coord, headers=headers_nominatim, params=params_nominatim)
+            if response.status_code == 200:
+                data = response.json()
+                if not data:
+                    return
 
-            geo_coordinates = data[0].get("boundingbox")
-            if geo_coordinates is None:
-                return
-            # Параметры для фильтрации самолетов по их географическим координатам.
-            params = {
-                "lamin": float(geo_coordinates[0]),
-                "lamax": float(geo_coordinates[1]),
-                "lomin": float(geo_coordinates[2]),
-                "lomax": float(geo_coordinates[3]),
-            }
-            response = self.connector(self.__url_airplanes, params=params)
-            self.airplanes = response.json()
-            return self.airplanes
-        else:
-            return
+                geo_coordinates = data[0].get("boundingbox")
+                if geo_coordinates is None:
+                    return
+                # Параметры для фильтрации самолетов по их географическим координатам.
+                params = {
+                    "lamin": float(geo_coordinates[0]),
+                    "lamax": float(geo_coordinates[1]),
+                    "lomin": float(geo_coordinates[2]),
+                    "lomax": float(geo_coordinates[3]),
+                }
+                response = self.connector(self.__url_airplanes, params=params)
+                airplanes = response.json()["states"][:5] # УБРАТЬ СРЕЗ ПОЛЕ ЗАВЕРШЕНИЯ РАБОТЫ!!!!
+                filtered_airplanes = []
+
+                for airplane in airplanes:
+                    filtered_airplanes.append({"icao24": airplane[0],
+                                              "callsign": airplane[1].strip(),
+                                              "country_reg": airplane[2],
+                                              "velocity": airplane[9],
+                                              "geo_altitude": airplane[13]})
+
+
+                return self.__validation_airplanes(filtered_airplanes)
+
+
+        except Exception as e:
+            print(f"Ошибка при получении данных: {e}")
+            return []
+
+    @staticmethod
+    def __validation_airplanes(airplanes):
+        """Статический метод валидации и замены отсутствующих полей"""
+        res = []
+        for plane in airplanes:
+            new_plane = plane.copy()
+            icao24 = new_plane["icao24"]
+            callsign = new_plane["callsign"]
+            if icao24 is None:
+                new_plane["icao24"] = callsign
+            if new_plane["callsign"] is None:
+                new_plane["callsign"] = new_plane["icao24"]
+            res.append(new_plane)
+        return res
+
+countries = ['Canada', 'Greece', 'Japan', 'Egypt', 'Brazil']
+
+if __name__ == "__main__":
+    searcher = SearchAreaData()
+    for country in countries:
+        result = searcher.get_data(country)
+        print(country)
+        print(result)
+        print('---------')
