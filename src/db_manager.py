@@ -51,7 +51,6 @@ class DBManager:
 
     def get_aeroplanes_with_keyword(self, keyword: str):
         """Получает список всех самолетов, в позывном которых содержатся переданные в метод символы"""
-        query = "SELECT * FROM planes WHERE callsign ILIKE %s"
+        query = "SELECT * FROM planes WHERE callsign LIKE %s"
         param = f"%{keyword}%"
         return self.connect_in_bd(query, (param,))
-
