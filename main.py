@@ -3,9 +3,9 @@ from src.db_manager import DBManager
 from src.utils import create_db, create_tables, adding_data
 
 db_name = 'aeroplanes'
-# create_db(db_name)
-# create_tables(db_name)
-# adding_data(db_name)
+create_db(db_name)
+create_tables(db_name)
+adding_data(db_name)
 
 db = DBManager(db_name)
 
@@ -42,9 +42,4 @@ while True:
         break
     else:
         print("Введенная команда отсутствует")
-
-
-
-
-
 

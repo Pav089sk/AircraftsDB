@@ -1,19 +1,20 @@
 import psycopg2
 
 from api_planes import SearchAreaData
-from config import config_for_db, COUNTRIES
+from config import COUNTRIES, config_for_db
 
 
 def create_db(db_name: str):
     """Функция создания базы данных"""
-    connect = psycopg2.connect(dbname='postgres', **config_for_db())
+    connect = psycopg2.connect(dbname="postgres", **config_for_db())
     connect.autocommit = True
     cursor = connect.cursor()
 
-    cursor.execute(f'DROP DATABASE IF EXISTS {db_name}')
-    cursor.execute(f'CREATE DATABASE {db_name}')
+    cursor.execute(f"DROP DATABASE IF EXISTS {db_name}")
+    cursor.execute(f"CREATE DATABASE {db_name}")
     cursor.close()
     connect.close()
+
 
 def create_tables(db_name: str):
     """Функция создания таблиц в базе данных"""
@@ -49,13 +50,16 @@ def adding_data(db_name: str):
     with connect:
         with connect.cursor() as cursor:
             for country in COUNTRIES:
-                cursor.execute("""
+                cursor.execute(
+                    """
                     INSERT INTO country (name)
                     VALUES (%s)
                     ON CONFLICT (name) DO NOTHING
                     RETURNING id
-                """, (country, ))
-                print(f'Страна {country} добавлена в таблицу')
+                """,
+                    (country,),
+                )
+                print(f"Страна {country} добавлена в таблицу")
                 row = cursor.fetchone()
                 if row:
                     country_id = row[0]
@@ -83,13 +87,12 @@ def adding_data(db_name: str):
                     cursor.execute(
                         insert_plane,
                         (
-                            plane['icao24'],
-                            plane['callsign'],
-                            plane['country_reg'],
-                            plane['velocity'],
-                            plane['geo_altitude'],
+                            plane["icao24"],
+                            plane["callsign"],
+                            plane["country_reg"],
+                            plane["velocity"],
+                            plane["geo_altitude"],
                             country_id,
-                        )
+                        ),
                     )
     connect.close()
-

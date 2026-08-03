@@ -37,7 +37,9 @@ class SearchAreaData(WorkWithApi):
             "limit": 1,
         }
         try:
-            response = self.connector(self.__url_coord, headers=headers_nominatim, params=params_nominatim)
+            response = self.connector(
+                self.__url_coord, headers=headers_nominatim, params=params_nominatim
+            )
             if response.status_code == 200:
                 data = response.json()
                 if not data:
@@ -58,15 +60,17 @@ class SearchAreaData(WorkWithApi):
                 filtered_airplanes = []
 
                 for airplane in airplanes:
-                    filtered_airplanes.append({"icao24": airplane[0],
-                                              "callsign": airplane[1].strip(),
-                                              "country_reg": airplane[2],
-                                              "velocity": airplane[9],
-                                              "geo_altitude": airplane[13]})
-
+                    filtered_airplanes.append(
+                        {
+                            "icao24": airplane[0],
+                            "callsign": airplane[1].strip(),
+                            "country_reg": airplane[2],
+                            "velocity": airplane[9],
+                            "geo_altitude": airplane[13],
+                        }
+                    )
 
                 return self.__validation_airplanes(filtered_airplanes)
-
 
         except Exception as e:
             print(f"Ошибка при получении данных: {e}")
@@ -87,12 +91,5 @@ class SearchAreaData(WorkWithApi):
             res.append(new_plane)
         return res
 
-countries = ['Canada', 'Greece', 'Japan', 'Egypt', 'Brazil']
 
-# if __name__ == "__main__":
-#     searcher = SearchAreaData()
-#     for country in countries:
-#         result = searcher.get_data(country)
-#         print(country)
-#         print(result)
-#         print('---------')
+countries = ["Canada", "Greece", "Japan", "Egypt", "Brazil"]

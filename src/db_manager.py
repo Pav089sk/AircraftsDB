@@ -5,9 +5,9 @@ from config import config_for_db
 
 class DBManager:
     """Класс для работы с созданной базой данных"""
+
     def __init__(self, db_name: str):
         self.__db_name = db_name
-
 
     def connect_in_bd(self, query: str, params=None):
         """Метод открытия/закрытия соединения"""
@@ -45,8 +45,10 @@ class DBManager:
 
     def get_aeroplanes_with_higher_speed(self):
         """Получает список всех самолетов, у которых скорость выше средней"""
-        result = self.connect_in_bd("""SELECT * FROM planes WHERE velocity > (SELECT AVG(velocity)
-            FROM planes)""")
+        result = self.connect_in_bd(
+            """SELECT * FROM planes WHERE velocity > (SELECT AVG(velocity)
+            FROM planes)"""
+        )
         return result
 
     def get_aeroplanes_with_keyword(self, keyword: str):
