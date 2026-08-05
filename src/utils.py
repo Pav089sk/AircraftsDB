@@ -1,6 +1,6 @@
 import psycopg2
 
-from api_planes import SearchAreaData
+from src.api_planes import SearchAreaData
 from config import COUNTRIES, config_for_db
 
 
